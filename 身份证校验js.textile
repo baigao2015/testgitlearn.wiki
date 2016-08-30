@@ -1,0 +1,108 @@
+<pre><code><pre><code><pre><code>
+
+/**
+ * 根据身份证号获取出生年月日
+ * @param idCard
+ * @returns {String}
+ */
+function getBirthdayFromIdCard(idCard) {
+	var birthday = "";
+	if (idCard != null && idCard != "") {
+		if (idCard.length == 15) {
+			birthday = "19" + idCard.substr(6, 6);
+		} else if (idCard.length == 18) {
+			birthday = idCard.substr(6, 8);
+		}
+
+		birthday = birthday.replace(/(.{4})(.{2})/, "$1-$2-");
+	}
+
+	return birthday;
+}
+
+/**
+ * 身份证号码验证
+ * @param pId
+ * @returns
+ */
+function checkId(pId) {
+	// 检查身份证号码
+	var arrVerifyCode = [ 1, 0, "x", 9, 8, 7, 6, 5, 4, 3, 2 ];
+	var Wi = [ 7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2 ];
+	var Checker = [ 1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1 ];
+	if (pId.length === 0)
+		return "请输入您的身份证号码！";
+	if (pId.length != 15 && pId.length != 18)
+		return "身份证号共有15位或18位！";
+	var Ai = pId.length == 18 ? pId.substring(0, 17) : pId.slice(0, 6) + "19"
+			+ pId.slice(6, 16);
+	if (!/^\d+$/.test(Ai))
+		return "身份证除最后一位外，必须为数字！";
+	var yyyy = Ai.slice(6, 10), mm = Ai.slice(10, 12) - 1, dd = Ai
+			.slice(12, 14);
+	var d = new Date(yyyy, mm, dd), now = new Date();
+	var year = d.getFullYear(), mon = d.getMonth(), day = d.getDate();
+	if (year != yyyy || mon != mm || day != dd || d > now || year < 1800)
+		return "身份证输入错误！";
+	
+	
+	for (var i = 0, ret = 0; i < 17; i++)
+		ret += Ai.charAt(i) * Wi[i];// 加权求和  
+	
+	Ai += arrVerifyCode[ret %= 11]; // 得到验证码所位置
+	
+	return pId.length == 18 && (pId == Ai) ?  Ai : "身份证输入错误！";
+};
+
+
+/**
+ *  input Blur事件调用
+ */
+function commentBlur() {
+	$('#idCard').blur(function(){
+		var value = $(this).val();
+		value = checkId(value);
+		
+		var Ai = value.length == 18 ? value.substring(0, 17) : value.slice(0, 6) + "19"
+				+ value.slice(6, 16);
+		if (!/^\d+$/.test(Ai)) {
+			if (isNaN(value)) {
+				   $(this).closest('.control-group').removeClass('success').addClass('error');
+				   	$(this).val('');
+			    	jAlert(value, 'red');
+			    	return;
+			}
+		}
+		
+		var ic = String(value);
+		// 获取出生日期
+		var birth = ic.substring(6, 10) + "-" + ic.substring(10, 12) + "-"
+				+ ic.substring(12, 14);
+		$("#birthday").val(birth);
+		// 获取性别
+		var gender = ic.slice(14, 17) % 2 ? "男" : "女"; // 1代表男性，2代表女性
+		var sexOption = document.getElementsByName("sex");
+		for (var i = 0; i < sexOption.length; i++) {
+			if (sexOption[i].value == gender) {
+				sexOption[i].checked = true;
+				break;
+			}
+		}
+		
+	});
+
+}
+
+
+
+</code></pre></code></pre></code></pre>
+
+
+
+<div class="control-group">
+												<label class="control-label">身份证号<span class="required">*</span></label>
+												<div class="controls">
+													<input type="text" class="span6 m-wrap" name="idCard" id="idCard" placeholder="请输入身份证号码"/>
+													<span class="help-inline"></span>
+												</div>
+											</div>
